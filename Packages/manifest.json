@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "com.unity.textmeshpro": "3.2.0",
+    "com.unity.ugui": "2.0.0",
+    "com.unity.xr.arfoundation": "6.2.1",
+    "com.unity.xr.arcore": "6.2.1",
+    "com.unity.xr.management": "4.5.0"
+  }
+}
