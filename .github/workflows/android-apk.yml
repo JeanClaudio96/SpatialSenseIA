@@ -1,0 +1,45 @@
+name: SpatialSense Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Assets/**'
+      - 'Packages/**'
+      - 'ProjectSettings/**'
+      - '.github/workflows/android-apk.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Build Android APK with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.40f1
+          targetPlatform: Android
+          buildMethod: SpatialSenseBuild.BuildAndroid
+          androidAppBundle: false
+          customParameters: -nographics
+
+      - name: Verify APK
+        run: test -s Build/SpatialSense.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SpatialSense-Android
+          path: Build/SpatialSense.apk
+          if-no-files-found: error
+          retention-days: 30
