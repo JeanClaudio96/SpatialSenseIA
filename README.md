@@ -8,6 +8,8 @@ O workflow `.github/workflows/android-apk.yml` compila o APK e publica o artefat
 
 Antes da primeira execução, configure em **Settings → Secrets and variables → Actions**:
 - `UNITY_LICENSE`: conteúdo integral de um arquivo de licença Unity Personal (.ulf) válido para CI.
+- `UNITY_EMAIL`: e-mail da conta Unity.
+- `UNITY_PASSWORD`: senha da conta Unity.
 
 Não coloque licenças, senhas ou tokens no repositório. A licença deve ser obtida na conta Unity do proprietário.
 
