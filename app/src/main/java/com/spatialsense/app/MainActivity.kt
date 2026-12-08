@@ -188,7 +188,7 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             loc?.accuracy?.toString() ?: "", x.toString(), y.toString()
         ).joinToString(",")
         luxRows.add(row)
-        map.addReading(calibratedLux)
+        if (!x.isNaN() && !y.isNaN()) map.addManualPoint((x / (widthInput.text.toString().toDoubleOrNull() ?: 60.0)).toFloat(), (y / (lengthInput.text.toString().toDoubleOrNull() ?: 100.0)).toFloat(), calibratedLux.toFloat())
         statusText.text = "Medição " + luxRows.size + " registrada (" + source + ")."
     }
 
@@ -289,8 +289,9 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     inner class FieldMap : View(this) {
         var onPoint: ((Float, Float) -> Unit)? = null
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private val values = mutableListOf<Float>()
-        fun addReading(value: Double) { values.add(value.toFloat()); invalidate() }
+        private data class PlotPoint(val x: Float, val y: Float, val lux: Float)
+        private val values = mutableListOf<PlotPoint>()
+        fun addManualPoint(x: Float, y: Float, lux: Float) { values.add(PlotPoint(x.coerceIn(0f,1f), y.coerceIn(0f,1f), lux)); invalidate() }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat(); val h = height.toFloat()
@@ -300,10 +301,10 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
             for (i in 1..4) canvas.drawLine(12f + (w - 24f) * i / 5f, 12f, 12f + (w - 24f) * i / 5f, h - 12f, paint)
             for (i in 1..3) canvas.drawLine(12f, 12f + (h - 24f) * i / 4f, w - 12f, 12f + (h - 24f) * i / 4f, paint)
             paint.style = Paint.Style.FILL; paint.textSize = 14f; canvas.drawText("TOQUE PARA MARCAR PONTOS", 20f, 30f, paint)
-            values.forEachIndexed { index, v ->
-                val px = 24f + (w - 48f) * ((index * 37 % 97) / 100f)
-                val py = 48f + (h - 72f) * ((index * 61 % 89) / 100f)
-                paint.color = when { v < 50f -> Color.BLUE; v < 150f -> Color.GREEN; v < 300f -> Color.YELLOW; else -> Color.RED }
+            values.forEach { point ->
+                val px = 12f + (w - 24f) * point.x
+                val py = 12f + (h - 24f) * point.y
+                paint.color = when { point.lux < 50f -> Color.BLUE; point.lux < 150f -> Color.GREEN; point.lux < 300f -> Color.YELLOW; else -> Color.RED }
                 canvas.drawCircle(px, py, 9f, paint)
             }
         }
