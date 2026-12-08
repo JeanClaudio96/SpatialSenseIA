@@ -24,6 +24,8 @@ import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
+private data class FieldPlotPoint(val x: Float, val y: Float, val lux: Float)
+
 class MainActivity : Activity(), SensorEventListener, LocationListener {
     private lateinit var sensorManager: SensorManager
     private lateinit var locationManager: LocationManager
@@ -289,9 +291,8 @@ class MainActivity : Activity(), SensorEventListener, LocationListener {
     inner class FieldMap : View(this) {
         var onPoint: ((Float, Float) -> Unit)? = null
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
-        private data class PlotPoint(val x: Float, val y: Float, val lux: Float)
-        private val values = mutableListOf<PlotPoint>()
-        fun addManualPoint(x: Float, y: Float, lux: Float) { values.add(PlotPoint(x.coerceIn(0f,1f), y.coerceIn(0f,1f), lux)); invalidate() }
+        private val values = mutableListOf<FieldPlotPoint>()
+        fun addManualPoint(x: Float, y: Float, lux: Float) { values.add(FieldPlotPoint(x.coerceIn(0f,1f), y.coerceIn(0f,1f), lux)); invalidate() }
         override fun onDraw(canvas: Canvas) {
             super.onDraw(canvas)
             val w = width.toFloat(); val h = height.toFloat()
